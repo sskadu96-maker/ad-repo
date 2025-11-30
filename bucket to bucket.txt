@@ -1,0 +1,32 @@
+import boto3
+
+client = boto3.client('s3')
+sourcebucket = 's3tos3using-lambda-demo'
+destinationbucket = 'destination-bucket-ai-demo'
+
+def copy_to_destincation(filename):
+    response = client.copy_object(
+    Bucket=destinationbucket,
+    CopySource='/{}/{}'.format(sourcebucket,filename),
+    Key='{}'.format(filename),
+)
+
+
+def delete_from_source(filename):
+    response = client.delete_object(
+    Bucket='{}'.format(sourcebucket),
+    Key='{}'.format(filename),
+)
+
+
+def lambda_handler(event, context):
+
+    response = client.list_objects(Bucket=sourcebucket)
+    for element in response['Contents']:
+        copy_to_destincation(element['Key'])
+        print("File successuflly moved {}".format(element['Key']))
+        delete_from_source(element['Key'])
+        
+
+    return "Done"
+
